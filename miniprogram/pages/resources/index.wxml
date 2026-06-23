@@ -1,0 +1,181 @@
+<view class="page-shell">
+  <view class="topbar">
+    <view>
+      <text class="topbar-title">辅料与工具</text>
+      <text class="topbar-subtitle">管理辅料库存与常用工具。</text>
+    </view>
+    <text class="icon-button" bindtap="openCreateForm">+ 新增</text>
+  </view>
+
+  <view class="section-card">
+    <view class="chip-row">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="chip {{activeTab === item.key ? 'chip-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchTab"
+      >
+        {{item.label}}
+      </view>
+    </view>
+    <scroll-view scroll-x class="scroll-row" enable-flex>
+      <view class="stat-card" wx:for="{{stats}}" wx:key="label">
+        <text class="stat-value">{{item.value}}<text class="stat-unit">{{item.unit}}</text></text>
+        <text class="stat-label">{{item.label}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{showForm}}" class="form-card" catchtap="noop">
+    <view class="section-header">
+      <text class="section-title">{{editingId ? '编辑' : '新增'}}{{activeTab === 'accessory' ? '辅料' : '工具'}}</text>
+      <text class="text-link" bindtap="cancelForm">收起</text>
+    </view>
+
+    <view wx:if="{{activeTab === 'accessory'}}">
+      <view class="field">
+        <text class="field-label"><text class="required-mark">*</text>名称</text>
+        <input class="field-input" placeholder="例如：隐形拉链" data-key="name" value="{{accessoryForm.name}}" bindinput="onAccessoryInput" />
+      </view>
+      <view class="field-two-up">
+        <view class="field field-half">
+          <text class="field-label">分类</text>
+          <view class="input-shell selector-trigger" data-field="category" bindtap="openFieldSelector">
+            <view class="field-picker field-picker-inline">{{accessoryForm.category || '点击选择辅料分类'}}</view>
+            <text class="field-chevron">▾</text>
+          </view>
+        </view>
+        <view class="field field-half">
+          <text class="field-label"><text class="required-mark">*</text>库存数量</text>
+          <input class="field-input" type="digit" placeholder="4" data-key="stockQty" value="{{accessoryForm.stockQty}}" bindinput="onAccessoryInput" />
+        </view>
+      </view>
+      <view class="field-two-up">
+        <view class="field field-half">
+          <text class="field-label">单位</text>
+          <input class="field-input" placeholder="条 / 颗 / 米" data-key="unit" value="{{accessoryForm.unit}}" bindinput="onAccessoryInput" />
+        </view>
+        <view class="field field-half">
+          <text class="field-label"><text class="required-mark">*</text>单价</text>
+          <input class="field-input" type="digit" placeholder="3.50" data-key="unitPrice" value="{{accessoryForm.unitPrice}}" bindinput="onAccessoryInput" />
+        </view>
+      </view>
+      <view class="field-two-up">
+        <view class="field field-half">
+          <text class="field-label"><text class="required-mark">*</text>总价</text>
+          <input class="field-input" type="digit" placeholder="14.00" data-key="totalPrice" value="{{accessoryForm.totalPrice}}" bindinput="onAccessoryInput" />
+        </view>
+        <view class="field field-half">
+          <text class="field-label">存放位置</text>
+          <input class="field-input" placeholder="辅料盒 A" data-key="position" value="{{accessoryForm.position}}" bindinput="onAccessoryInput" />
+        </view>
+      </view>
+      <view class="field">
+        <text class="field-label">备注</text>
+        <textarea class="field-textarea" placeholder="补充颜色、规格或适用项目" data-key="remark" value="{{accessoryForm.remark}}" bindinput="onAccessoryInput" />
+      </view>
+      <button class="primary-btn" bindtap="saveAccessory">{{editingId ? '保存辅料' : '新增辅料'}}</button>
+    </view>
+
+    <view wx:else>
+      <view class="field">
+        <text class="field-label"><text class="required-mark">*</text>名称</text>
+        <input class="field-input" placeholder="例如：布剪" data-key="name" value="{{toolForm.name}}" bindinput="onToolInput" />
+      </view>
+      <view class="field-two-up">
+        <view class="field field-half">
+          <text class="field-label">分类</text>
+          <view class="input-shell selector-trigger" data-field="category" bindtap="openFieldSelector">
+            <view class="field-picker field-picker-inline">{{toolForm.category || '点击选择工具分类'}}</view>
+            <text class="field-chevron">▾</text>
+          </view>
+        </view>
+        <view class="field field-half">
+          <text class="field-label">数量</text>
+          <input class="field-input" type="digit" placeholder="1" data-key="quantity" value="{{toolForm.quantity}}" bindinput="onToolInput" />
+        </view>
+      </view>
+      <view class="field-two-up">
+        <view class="field field-half">
+          <text class="field-label">状态</text>
+          <input class="field-input" placeholder="可用 / 需更换 / 缺失" data-key="status" value="{{toolForm.status}}" bindinput="onToolInput" />
+        </view>
+        <view class="field field-half">
+          <text class="field-label">存放位置</text>
+          <input class="field-input" placeholder="工具抽屉" data-key="position" value="{{toolForm.position}}" bindinput="onToolInput" />
+        </view>
+      </view>
+      <view class="field">
+        <text class="field-label">备注</text>
+        <textarea class="field-textarea" placeholder="记录用途或维护提醒" data-key="remark" value="{{toolForm.remark}}" bindinput="onToolInput" />
+      </view>
+      <button class="primary-btn" bindtap="saveTool">{{editingId ? '保存工具' : '新增工具'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{selector.visible}}" class="selector-overlay" bindtap="closeFieldSelector">
+    <view class="selector-sheet" catchtap="noop">
+      <view class="selector-head">
+        <text class="selector-title">{{selector.title}}</text>
+        <text class="selector-close" bindtap="closeFieldSelector">关闭</text>
+      </view>
+      <view class="selector-grid">
+        <view
+          wx:for="{{selector.options}}"
+          wx:key="index"
+          class="selector-option {{selector.selectedValues.indexOf(item) > -1 ? 'selector-option-active' : ''}}"
+          data-value="{{item}}"
+          bindtap="chooseSelectorOption"
+        >
+          {{item}}
+        </view>
+      </view>
+      <view wx:if="{{selector.allowCustom}}" class="selector-add-row">
+        <input class="field-input field-input-compact" placeholder="手工新增选项" value="{{selector.newName}}" bindinput="onSelectorInput" />
+        <button class="primary-btn selector-add-btn" bindtap="addSelectorOption">新增</button>
+      </view>
+      <view class="selector-foot">共 {{selector.options.length}} 个标签</view>
+    </view>
+  </view>
+
+  <view wx:if="{{activeTab === 'accessory'}}">
+    <view wx:if="{{accessories.length}}" class="list-stack">
+      <view class="record-card" wx:for="{{accessories}}" wx:key="_id">
+        <view class="record-main" style="margin-left: 0;">
+          <view class="section-header">
+            <text class="record-title">{{item.name}}</text>
+            <text class="status-pill">{{item.category || '未分类'}}</text>
+          </view>
+          <text class="record-meta">库存：{{item.stockQty}}{{item.unit}} ｜ 总值：{{item.totalPriceText}}</text>
+          <text class="record-meta">存放：{{item.position || '未填写'}} ｜ 关联计划：{{item.planCount}} 次</text>
+          <view class="record-actions" style="margin-top: 12rpx;">
+            <text class="tiny-btn" data-id="{{item._id}}" bindtap="editAccessory">编辑</text>
+            <text class="tiny-btn" data-id="{{item._id}}" bindtap="removeAccessory">删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-card">当前还没有辅料记录。</view>
+  </view>
+
+  <view wx:if="{{activeTab === 'tool'}}">
+    <view wx:if="{{tools.length}}" class="list-stack">
+      <view class="record-card" wx:for="{{tools}}" wx:key="_id">
+        <view class="record-main" style="margin-left: 0;">
+          <view class="section-header">
+            <text class="record-title">{{item.name}}</text>
+            <text class="status-pill">{{item.status}}</text>
+          </view>
+          <text class="record-meta">分类：{{item.category || '未分类'}} ｜ 数量：{{item.quantity}}</text>
+          <text class="record-meta">存放：{{item.position || '未填写'}} ｜ 关联计划：{{item.planCount}} 次</text>
+          <view class="record-actions" style="margin-top: 12rpx;">
+            <text class="tiny-btn" data-id="{{item._id}}" bindtap="editTool">编辑</text>
+            <text class="tiny-btn" data-id="{{item._id}}" bindtap="removeTool">删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-card">当前还没有工具记录。</view>
+  </view>
+</view>

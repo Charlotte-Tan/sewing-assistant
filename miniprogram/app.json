@@ -1,0 +1,48 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/fabric/index",
+    "pages/fabric-detail/index",
+    "pages/pattern/index",
+    "pages/pattern-detail/index",
+    "pages/plan/index",
+    "pages/plan-detail/index",
+    "pages/settings/index",
+    "pages/resources/index"
+  ],
+  "lazyCodeLoading": "requiredComponents",
+  "window": {
+    "navigationBarBackgroundColor": "#F9EDF2",
+    "navigationBarTitleText": "缝纫管理",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F7F4F6",
+    "backgroundTextStyle": "light"
+  },
+  "cloud": true,
+  "tabBar": {
+    "color": "#8F8390",
+    "selectedColor": "#D66A93",
+    "backgroundColor": "#FFFBFD",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/fabric/index",
+        "text": "布料"
+      },
+      {
+        "pagePath": "pages/pattern/index",
+        "text": "纸样"
+      },
+      {
+        "pagePath": "pages/plan/index",
+        "text": "计划"
+      }
+    ]
+  },
+  "sitemapLocation": "../sitemap.json",
+  "style": "v2"
+}

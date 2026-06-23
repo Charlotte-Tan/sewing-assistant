@@ -1,0 +1,224 @@
+{
+  "project": "缝纫助手",
+  "updatedAt": "2026-04-15",
+  "tasks": [
+    {
+      "id": "SA-001",
+      "epic": "项目初始化",
+      "title": "初始化仓库结构与协作文档",
+      "status": "done",
+      "priority": "high",
+      "owner": "pm",
+      "description": "建立 Git 仓库、README、产品定义、架构说明和协作流程文档。",
+      "acceptance": [
+        "仓库可用于持续迭代",
+        "后续需求可在文档和任务清单中沉淀"
+      ]
+    },
+    {
+      "id": "SA-010",
+      "epic": "产品重构",
+      "title": "重构 4 Tab 信息架构与粉灰白主题",
+      "status": "done",
+      "priority": "high",
+      "owner": "frontend",
+      "description": "把主导航切换为首页、布料、纸样、计划，并统一更新全局主题和样式系统。",
+      "acceptance": [
+        "Tab 结构符合新产品定位",
+        "首页、布料、纸样、计划四个页面可访问"
+      ]
+    },
+    {
+      "id": "SA-011",
+      "epic": "首页仪表盘",
+      "title": "实现首页数据卡片与分类分布",
+      "status": "done",
+      "priority": "high",
+      "owner": "frontend",
+      "description": "展示布料总长度、剩余长度、总成本、计划总数，以及材质、颜色、纸样类型分布。",
+      "acceptance": [
+        "首页包含 4 项核心统计",
+        "首页包含 3 组分类分布"
+      ]
+    },
+    {
+      "id": "SA-012",
+      "epic": "布料管理",
+      "title": "实现布料管理、筛选与自动剩余计算",
+      "status": "done",
+      "priority": "high",
+      "owner": "frontend",
+      "description": "支持布料增删改查、材质颜色筛选、成本统计和剩余长度自动计算。",
+      "acceptance": [
+        "布料支持必填与可选字段录入",
+        "剩余长度不可手工输入，按规则自动计算"
+      ]
+    },
+    {
+      "id": "SA-013",
+      "epic": "纸样管理",
+      "title": "实现纸样管理与自动使用次数统计",
+      "status": "done",
+      "priority": "medium",
+      "owner": "frontend",
+      "description": "支持纸样增删改查、类型筛选，并根据计划关联自动统计使用次数。",
+      "acceptance": [
+        "纸样列表结构与布料页保持一致",
+        "纸样使用次数随计划变化自动刷新"
+      ]
+    },
+    {
+      "id": "SA-014",
+      "epic": "计划管理",
+      "title": "实现计划进度与布料库存自动扣减逻辑",
+      "status": "done",
+      "priority": "high",
+      "owner": "frontend",
+      "description": "支持计划新增、进度推进和回退，并在库存不足时阻止保存。",
+      "acceptance": [
+        "已裁剪后自动扣减库存",
+        "回退到待开始时自动恢复库存",
+        "不允许超量使用"
+      ]
+    },
+    {
+      "id": "SA-015",
+      "epic": "分类管理",
+      "title": "实现材质、颜色、纸样类型自定义管理",
+      "status": "in_progress",
+      "priority": "high",
+      "owner": "frontend",
+      "description": "支持分类新增、编辑、删除、排序，并同步到表单、筛选和统计。",
+      "acceptance": [
+        "已使用分类不可删除",
+        "分类名称不能重复",
+        "排序结果影响筛选和统计",
+        "拖拽排序体验待补强"
+      ]
+    },
+    {
+      "id": "SA-016",
+      "epic": "云开发接入",
+      "title": "接入微信授权登录与云同步",
+      "status": "in_progress",
+      "priority": "high",
+      "owner": "frontend",
+      "description": "接入微信云开发、用户登录、数据同步和图片持久化。",
+      "acceptance": [
+        "支持微信授权登录",
+        "支持云端读写 fabric/pattern/plan/category",
+        "支持图片上传到云存储"
+      ]
+    },
+    {
+      "id": "SA-019",
+      "epic": "体验增强",
+      "title": "增强首页成品归档与表单快速录入体验",
+      "status": "done",
+      "priority": "medium",
+      "owner": "frontend",
+      "description": "首页补充纸样、计划、成品指标和成品归档区，布料与纸样表单支持常用项快速选择加手工输入。",
+      "acceptance": [
+        "首页可展示已完成作品的关联信息",
+        "布料页支持购买店铺、花纹、季节快速选择",
+        "纸样页支持类型、来源、尺码快速选择与手填"
+      ]
+    },
+    {
+      "id": "SA-020",
+      "epic": "资源管理",
+      "title": "新增辅料与工具管理并接入计划关联",
+      "status": "done",
+      "priority": "high",
+      "owner": "frontend",
+      "description": "新增非 Tab 的辅料与工具管理页，并在计划表单中支持直接关联。",
+      "acceptance": [
+        "辅料与工具可新增编辑删除",
+        "计划可关联辅料与工具",
+        "不破坏底部 4 Tab 主导航"
+      ]
+    },
+    {
+      "id": "SA-021",
+      "epic": "录入优化",
+      "title": "补充幅宽与单价/总价联动，并新增识别导入骨架",
+      "status": "done",
+      "priority": "medium",
+      "owner": "frontend",
+      "description": "布料新增页补充幅宽、单价、总价联动，并提供截图识别草稿导入的入口骨架。",
+      "acceptance": [
+        "布料支持幅宽字段",
+        "单价与总价可双向联动",
+        "存在识别导入页面骨架"
+      ]
+    },
+    {
+      "id": "SA-022",
+      "epic": "体验增强",
+      "title": "优化首页分页卡片与轻量筛选体验",
+      "status": "done",
+      "priority": "medium",
+      "owner": "frontend",
+      "description": "首页的进行中计划、分类分布、最近新增物料改成分页卡片；布料、纸样、计划页的筛选模块默认收起。",
+      "acceptance": [
+        "首页长列表不再拉长页面",
+        "筛选模块默认只展示摘要",
+        "左右翻页控件具备更明确的边缘引导感"
+      ]
+    },
+    {
+      "id": "SA-023",
+      "epic": "纸样管理",
+      "title": "将适用布料改为多选布料材质关联",
+      "status": "done",
+      "priority": "medium",
+      "owner": "frontend",
+      "description": "纸样新增与编辑时，适用布料不再手工输入，而是直接多选布料材质分类。",
+      "acceptance": [
+        "适用布料支持多选材质",
+        "纸样列表展示自动汇总文本",
+        "与布料材质分类保持联动"
+      ]
+    },
+    {
+      "id": "SA-024",
+      "epic": "AI 识别",
+      "title": "将布料页与纸样页上传流程接入 OCR/AI 草稿识别",
+      "status": "done",
+      "priority": "high",
+      "owner": "frontend",
+      "description": "上传首图后优先调用云函数识别并回填草稿，云不可用时回退到本地草稿识别。",
+      "acceptance": [
+        "布料上传首图后自动预填识别字段",
+        "纸样上传首图后自动预填识别字段",
+        "存在可部署的云函数 recognizeDraft"
+      ]
+    },
+    {
+      "id": "SA-017",
+      "epic": "协作集成",
+      "title": "维护 Multica 同步脚本与项目板配置",
+      "status": "done",
+      "priority": "medium",
+      "owner": "pm",
+      "description": "维护 backlog、项目 ID 和同步脚本，确保任务能推送到 Multica。",
+      "acceptance": [
+        "本地存在 .multica/project.json",
+        "sync 脚本可自动携带 --project"
+      ]
+    },
+    {
+      "id": "SA-018",
+      "epic": "发布准备",
+      "title": "补充真实 appid 与发布配置",
+      "status": "backlog",
+      "priority": "medium",
+      "owner": "pm",
+      "description": "切换小程序正式 appid，完善图标、名称、云环境和发布前配置。",
+      "acceptance": [
+        "项目使用正式 appid",
+        "可进入发布流程"
+      ]
+    }
+  ]
+}

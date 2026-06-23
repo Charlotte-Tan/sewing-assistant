@@ -1,0 +1,20 @@
+.DS_Store
+
+# WeChat mini program / Node
+node_modules/
+dist/
+build/
+project.private.config.json
+
+# Python / local scripts
+__pycache__/
+*.pyc
+
+# Swift/local caches
+.swift-cache/
+.build/
+.swiftpm/
+
+# Local environment
+.env
+.env.*

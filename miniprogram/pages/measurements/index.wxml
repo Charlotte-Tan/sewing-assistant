@@ -1,0 +1,34 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="eyebrow">MEASUREMENTS</text>
+    <text class="hero-title">把常用尺寸收口到一个活动档案里</text>
+    <text class="hero-copy">这版优先保证录入快、查看清楚、后续计算可复用。</text>
+  </view>
+
+  <view class="form-card">
+    <text class="section-title">尺寸录入</text>
+    <text class="section-subtitle">最近更新：{{lastUpdatedAt || "尚未保存"}}</text>
+    <view class="field" wx:for="{{fields}}" wx:key="key">
+      <text class="field-label">{{item.label}}</text>
+      <input
+        class="field-input"
+        type="{{item.inputType}}"
+        placeholder="{{item.placeholder}}"
+        value="{{item.value}}"
+        data-index="{{index}}"
+        bindinput="onFieldInput"
+      />
+      <text class="field-hint">{{item.hint}}</text>
+    </view>
+    <button class="primary-button" bindtap="saveProfile">保存尺寸档案</button>
+  </view>
+
+  <view class="panel">
+    <text class="section-title">基础摘要</text>
+    <view class="hint-list">
+      <view class="insight-item" wx:for="{{insights}}" wx:key="index">
+        {{item}}
+      </view>
+    </view>
+  </view>
+</view>

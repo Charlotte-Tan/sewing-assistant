@@ -1,0 +1,79 @@
+<view class="page-shell">
+  <view wx:if="{{detail}}">
+    <view class="hero-card">
+      <text class="eyebrow">PATTERN DETAIL</text>
+      <text class="hero-title hero-title-detail">{{detail.name}}</text>
+      <text class="hero-copy hero-copy-tight">{{detail.type || '未分类'}} ｜ {{detail.size || '未设置尺码'}} ｜ 难度 {{detail.difficulty || '未设置'}}</text>
+      <view class="stats-inline detail-meta-inline">
+        <text class="chip detail-chip">成本 {{detail.costText}}</text>
+        <text class="chip detail-chip">使用 {{detail.useCount || 0}} 次</text>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">纸样信息</text>
+      </view>
+      <view class="detail-entity-head">
+        <image wx:if="{{detail.image}}" class="detail-entity-thumb detail-entity-thumb-lg" src="{{detail.image}}" mode="aspectFill" data-index="0" bindtap="previewImages"></image>
+        <view wx:else class="detail-entity-thumb detail-entity-thumb-lg detail-entity-thumb-placeholder">{{detail.coverLabel}}</view>
+        <view class="detail-entity-main">
+          <text class="mini-title">{{detail.name}}</text>
+          <text class="mini-meta">来源：{{detail.source || '未填写'}}</text>
+          <text class="mini-meta">尺码：{{detail.size || '未设置'}} ｜ 难度：{{detail.difficulty || '未设置'}}</text>
+        </view>
+      </view>
+      <view class="summary-line"><text class="summary-label">成本</text><text class="summary-value">{{detail.costText}}</text></view>
+      <view class="summary-line"><text class="summary-label">适用布料</text><text class="summary-value">{{detail.fitFabricText}}</text></view>
+      <view class="summary-line"><text class="summary-label">备注</text><text class="summary-value">{{detail.remark || '未填写'}}</text></view>
+      <view wx:if="{{detail.previewImages.length > 1}}" class="image-row" style="margin-top: 18rpx;">
+        <view class="thumb-card" wx:for="{{detail.previewImages}}" wx:key="index">
+          <image class="thumb-image" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewImages"></image>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">关联计划</text>
+      </view>
+      <view class="button-row" style="margin-top: 8rpx;">
+        <button class="secondary-btn secondary-btn-compact" bindtap="openPlanSelector">选择现有计划</button>
+        <button class="primary-btn secondary-btn-compact" bindtap="createPlanWithPattern">新增计划</button>
+      </view>
+      <view wx:if="{{detail.relatedPlans.length}}" class="list-stack-tight">
+        <view class="summary-card detail-resource-card" wx:for="{{detail.relatedPlans}}" wx:key="_id">
+          <text class="mini-title">{{item.title}}</text>
+          <text class="mini-meta">布料：{{item.fabricName}}</text>
+          <text class="mini-meta">进度：{{item.progress}} ｜ 截止：{{item.endDate || '未设置'}}</text>
+        </view>
+      </view>
+      <view wx:else class="empty-card empty-card-compact">这个纸样还没有关联计划。</view>
+    </view>
+  </view>
+
+  <view wx:if="{{planSelectorVisible}}" class="selector-overlay" bindtap="closePlanSelector">
+    <view class="selector-sheet" catchtap="noop">
+      <view class="selector-head">
+        <text class="selector-title">选择现有计划</text>
+        <text class="selector-close" bindtap="closePlanSelector">关闭</text>
+      </view>
+      <view wx:if="{{detail.candidatePlans.length}}" class="list-stack-tight" style="margin-top: 20rpx;">
+        <view class="summary-card detail-resource-card" wx:for="{{detail.candidatePlans}}" wx:key="_id" data-id="{{item._id}}" bindtap="chooseExistingPlan">
+          <text class="mini-title">{{item.title}}</text>
+          <text class="mini-meta">布料：{{item.fabricName}}</text>
+          <text class="mini-meta">当前纸样：{{item.patternName}}</text>
+        </view>
+      </view>
+      <view wx:else class="empty-card empty-card-compact" style="margin-top: 20rpx;">当前没有可关联的现有计划。</view>
+    </view>
+  </view>
+  <view wx:else class="section-card">
+    <view class="section-header">
+      <text class="section-title">纸样不存在</text>
+    </view>
+    <view class="button-row" style="margin-top: 18rpx;">
+      <button class="primary-btn" bindtap="goPatternTab">返回纸样页</button>
+    </view>
+  </view>
+</view>

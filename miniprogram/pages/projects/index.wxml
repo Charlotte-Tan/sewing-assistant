@@ -1,0 +1,64 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="eyebrow">PROJECT TRACKER</text>
+    <text class="hero-title">把灵感、材料和阶段推进都收进同一条工作流</text>
+    <text class="hero-copy">不追求复杂项目管理，只保留做衣服最常用的几个动作。</text>
+  </view>
+
+  <view class="form-card">
+    <text class="section-title">新增项目</text>
+    <view class="field">
+      <text class="field-label">项目名称</text>
+      <input class="field-input" placeholder="例如：春季衬衫" data-key="name" value="{{form.name}}" bindinput="onInput" />
+    </view>
+    <view class="field">
+      <text class="field-label">项目类型</text>
+      <input class="field-input" placeholder="例如：上衣 / 裙装 / 裤装" data-key="category" value="{{form.category}}" bindinput="onInput" />
+    </view>
+    <view class="field">
+      <text class="field-label">面料</text>
+      <input class="field-input" placeholder="例如：棉麻 / 府绸 / 牛仔" data-key="fabric" value="{{form.fabric}}" bindinput="onInput" />
+    </view>
+    <view class="field">
+      <text class="field-label">当前阶段</text>
+      <view class="chip-row">
+        <view
+          wx:for="{{statusFlow}}"
+          wx:key="index"
+          class="chip {{form.status === item ? 'chip-active' : ''}}"
+          data-status="{{item}}"
+          bindtap="chooseStatus"
+        >
+          {{item}}
+        </view>
+      </view>
+    </view>
+    <view class="field">
+      <text class="field-label">备注</text>
+      <textarea class="field-textarea" placeholder="记录缝份、改动点或材料提醒" data-key="note" value="{{form.note}}" bindinput="onInput" />
+    </view>
+    <button class="primary-button" bindtap="addProject">创建项目</button>
+  </view>
+
+  <view class="panel">
+    <text class="section-title">项目列表</text>
+    <view wx:if="{{projects.length}}">
+      <view class="project-card" wx:for="{{projects}}" wx:key="id">
+        <view class="project-header">
+          <view>
+            <text class="project-name">{{item.name}}</text>
+            <text class="project-meta">类型：{{item.category}} ｜ 面料：{{item.fabric}}</text>
+            <text class="project-meta">备注：{{item.note || "暂无备注"}}</text>
+            <text class="project-meta">最近更新：{{item.updatedAt || "未记录"}}</text>
+          </view>
+          <view class="{{item.badgeClass}}">{{item.status}}</view>
+        </view>
+        <view class="button-row" style="margin-top: 20rpx;">
+          <button class="secondary-button" data-id="{{item.id}}" bindtap="advanceProject">推进阶段</button>
+          <button class="tiny-button" data-id="{{item.id}}" bindtap="removeProject">删除</button>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-state">还没有项目，先把第一个想做的款式记下来。</view>
+  </view>
+</view>

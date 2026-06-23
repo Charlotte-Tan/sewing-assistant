@@ -1,0 +1,268 @@
+<view class="page-shell" bindtap="closeFloatingPanels">
+  <view class="topbar">
+    <view>
+      <text class="topbar-title">布料</text>
+      <text class="topbar-subtitle">管理布料库存、成本与用量。</text>
+    </view>
+    <text class="icon-button" bindtap="openCreateForm">+ 新增</text>
+  </view>
+
+  <view class="section-card fabric-overview-card">
+    <view class="section-header">
+      <text class="section-title">布料概览</text>
+    </view>
+    <view class="stat-grid page-stat-grid fabric-stat-grid">
+      <view class="stat-card page-stat-card fabric-stat-card" wx:for="{{stats}}" wx:key="label">
+        <text class="stat-value fabric-stat-value">{{item.value}}<text class="stat-unit">{{item.unit}}</text></text>
+        <text class="stat-label fabric-stat-label">{{item.label}}</text>
+        <text class="stat-meta fabric-stat-meta">{{item.meta}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-card filter-card-compact">
+    <view class="section-header section-header-tight">
+      <text class="section-title">筛选与排序</text>
+      <text class="text-link" bindtap="resetFilters">重置</text>
+    </view>
+    <view class="compact-two-up">
+      <view class="compact-picker-shell compact-picker-half">
+        <picker range="{{materialFilterOptions}}" value="{{filter.materialIndex}}" bindchange="onMaterialFilterChange">
+          <view class="compact-picker">材质 · {{materialFilterOptions[filter.materialIndex]}}</view>
+        </picker>
+      </view>
+      <view class="compact-picker-shell compact-picker-half">
+        <picker range="{{shopFilterOptions}}" value="{{filter.shopIndex}}" bindchange="onShopFilterChange">
+          <view class="compact-picker">店铺 · {{shopFilterOptions[filter.shopIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="chip-row sort-chip-row">
+      <view
+        wx:for="{{sortOptions}}"
+        wx:key="value"
+        class="chip sort-chip {{filter.sort === item.value ? 'chip-active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="chooseSort"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showForm}}" class="form-card" catchtap="noop">
+    <view class="section-header">
+      <text class="section-title">{{editingId ? '编辑布料' : '新增布料'}}</text>
+      <text class="text-link" bindtap="cancelForm">收起</text>
+    </view>
+
+    <view class="collapse-group">
+      <view class="collapse-head" data-key="basic" bindtap="toggleSection">
+        <text class="collapse-title">基础信息</text>
+        <text class="collapse-icon">{{sections.basic ? '▾' : '▸'}}</text>
+      </view>
+      <view wx:if="{{sections.basic}}" class="collapse-body">
+        <view class="field">
+          <text class="field-label"><text class="required-mark">*</text>封面图与更多图片</text>
+          <view class="image-row">
+            <view class="thumb-card" wx:for="{{form.images}}" wx:key="index">
+              <image class="thumb-image" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewFormImage"></image>
+              <text class="thumb-remove" data-index="{{index}}" catchtap="removeImage">×</text>
+            </view>
+            <view wx:if="{{form.images.length < 3}}" class="thumb-add" bindtap="chooseImages">+ 添加</view>
+          </view>
+          <text class="field-hint">最多 3 张，第一张默认为封面，封面必选。</text>
+        </view>
+
+        <view class="field">
+          <text class="field-label"><text class="required-mark">*</text>名称</text>
+          <view class="input-shell input-shell-align">
+            <input class="field-input field-input-inline" placeholder="例如：樱雾粉棉布" data-key="name" value="{{form.name}}" bindinput="onInput" />
+            <text class="field-chevron field-chevron-placeholder">▾</text>
+          </view>
+        </view>
+
+        <view class="field-two-up">
+          <view class="field field-half">
+            <text class="field-label"><text class="required-mark">*</text>幅宽（m）</text>
+            <view class="input-shell input-shell-align">
+              <input class="field-input field-input-inline" type="digit" placeholder="1.50" data-key="width" value="{{form.width}}" bindinput="onInput" bindblur="onDecimalBlur" />
+              <text class="field-chevron field-chevron-placeholder">▾</text>
+            </view>
+          </view>
+          <view class="field field-half">
+            <text class="field-label"><text class="required-mark">*</text>总长度（m）</text>
+            <view class="input-shell input-shell-align">
+              <input class="field-input field-input-inline" type="digit" placeholder="3.50" data-key="totalLength" value="{{form.totalLength}}" bindinput="onInput" bindblur="onDecimalBlur" />
+              <text class="field-chevron field-chevron-placeholder">▾</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="field-two-up">
+          <view class="field field-half">
+            <text class="field-label"><text class="required-mark">*</text>单价（元/m）</text>
+            <view class="input-shell input-shell-align">
+              <input class="field-input field-input-inline" type="digit" placeholder="24.57" data-key="unitPrice" value="{{form.unitPrice}}" bindinput="onInput" bindblur="onDecimalBlur" />
+              <text class="field-chevron field-chevron-placeholder">▾</text>
+            </view>
+          </view>
+          <view class="field field-half">
+            <text class="field-label"><text class="required-mark">*</text>总价（元）</text>
+            <view class="input-shell input-shell-align">
+              <input class="field-input field-input-inline" type="digit" placeholder="86.00" data-key="cost" value="{{form.cost}}" bindinput="onInput" bindblur="onDecimalBlur" />
+              <text class="field-chevron field-chevron-placeholder">▾</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="field">
+          <text class="field-label"><text class="required-mark">*</text>购买店铺</text>
+          <view class="input-shell selector-trigger" data-field="shop" bindtap="openFieldSelector">
+            <view class="field-picker field-picker-inline">{{form.shop || '点击选择或新增店铺'}}</view>
+            <text class="field-chevron">▾</text>
+          </view>
+        </view>
+
+        <view class="field">
+          <text class="field-label">购买日期</text>
+          <picker mode="date" value="{{form.buyDate}}" bindchange="onDateChange">
+            <view class="input-shell selector-trigger">
+              <view class="field-date field-picker-inline">{{form.buyDate || '请选择日期'}}</view>
+              <text class="field-chevron">▾</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <view class="collapse-group">
+      <view class="collapse-head" data-key="classify" bindtap="toggleSection">
+        <text class="collapse-title">分类与属性</text>
+        <text class="collapse-icon">{{sections.classify ? '▾' : '▸'}}</text>
+      </view>
+      <view wx:if="{{sections.classify}}" class="collapse-body">
+        <view class="field-two-up">
+          <view class="field field-half">
+            <text class="field-label">材质</text>
+            <view class="input-shell selector-trigger" data-field="material" bindtap="openFieldSelector">
+              <view class="field-picker field-picker-inline">{{form.material || '点击选择材质'}}</view>
+              <text class="field-chevron">▾</text>
+            </view>
+          </view>
+          <view class="field field-half">
+            <text class="field-label">颜色</text>
+            <view class="input-shell selector-trigger" data-field="color" bindtap="openFieldSelector">
+              <view class="field-picker field-picker-inline">{{form.color || '点击选择颜色'}}</view>
+              <text class="field-chevron">▾</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="field-two-up">
+          <view class="field field-half">
+            <text class="field-label">花纹</text>
+            <view class="input-shell selector-trigger" data-field="pattern" bindtap="openFieldSelector">
+              <view class="field-picker field-picker-inline">{{form.pattern || '点击选择花纹'}}</view>
+              <text class="field-chevron">▾</text>
+            </view>
+          </view>
+          <view class="field field-half">
+            <text class="field-label">厚薄</text>
+            <view class="input-shell selector-trigger" data-field="thickness" bindtap="openFieldSelector">
+              <view class="field-picker field-picker-inline">{{form.thickness || '点击选择厚薄'}}</view>
+              <text class="field-chevron">▾</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="field-two-up">
+          <view class="field field-half">
+            <text class="field-label">弹力</text>
+            <view class="input-shell selector-trigger" data-field="elastic" bindtap="openFieldSelector">
+              <view class="field-picker field-picker-inline">{{form.elastic || '点击选择弹力'}}</view>
+              <text class="field-chevron">▾</text>
+            </view>
+          </view>
+          <view class="field field-half">
+            <text class="field-label">季节</text>
+            <view class="input-shell selector-trigger" data-field="season" bindtap="openFieldSelector">
+              <view class="field-picker field-picker-inline">{{form.season || '点击选择季节'}}</view>
+              <text class="field-chevron">▾</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{false}}" class="collapse-group">
+      <view class="collapse-head" data-key="storage" bindtap="toggleSection">
+        <text class="collapse-title">采购与存放</text>
+        <text class="collapse-icon">{{sections.storage ? '▾' : '▸'}}</text>
+      </view>
+      <view wx:if="{{sections.storage}}" class="collapse-body">
+        <view class="empty-card empty-card-compact">当前无需填写额外的采购与存放信息。</view>
+      </view>
+    </view>
+
+    <view class="section-card" style="padding: 20rpx 20rpx 16rpx; margin-top: 18rpx;">
+      <view class="section-header">
+        <text class="section-title">备注</text>
+      </view>
+      <view class="field">
+        <textarea class="field-textarea" placeholder="补充花纹、用途或搭配建议" data-key="remark" value="{{form.remark}}" bindinput="onInput" />
+      </view>
+    </view>
+
+    <view class="button-row" style="margin-top: 18rpx;">
+      <button class="primary-btn" bindtap="saveFabric">{{editingId ? '保存修改' : '新增布料'}}</button>
+      <button class="secondary-btn" bindtap="cancelForm">取消</button>
+    </view>
+  </view>
+
+  <view wx:if="{{selector.visible}}" class="selector-overlay" bindtap="closeFieldSelector">
+    <view class="selector-sheet" catchtap="noop">
+      <view class="selector-head">
+        <text class="selector-title">{{selector.title}}</text>
+        <text class="selector-close" bindtap="closeFieldSelector">关闭</text>
+      </view>
+      <view class="selector-grid">
+        <view
+          wx:for="{{selector.options}}"
+          wx:key="index"
+          class="selector-option {{selector.selectedValues.indexOf(item) > -1 ? 'selector-option-active' : ''}}"
+          data-value="{{item}}"
+          bindtap="chooseSelectorOption"
+        >
+          {{item}}
+        </view>
+      </view>
+      <view wx:if="{{selector.allowCustom}}" class="selector-add-row">
+        <input class="field-input field-input-compact" placeholder="手工新增选项" value="{{selector.newName}}" bindinput="onSelectorInput" />
+        <button class="primary-btn selector-add-btn" bindtap="addSelectorOption">新增</button>
+      </view>
+      <view class="selector-foot">共 {{selector.options.length}} 个标签</view>
+    </view>
+  </view>
+
+  <view wx:if="{{fabrics.length}}" class="list-stack asset-grid">
+    <view class="record-card asset-card" wx:for="{{fabrics}}" wx:key="_id" data-id="{{item._id}}" bindtap="openFabricDetail">
+      <view class="asset-cover-wrap">
+        <image wx:if="{{item.image}}" class="record-cover asset-cover" src="{{item.image}}" mode="aspectFill"></image>
+        <view wx:else class="record-cover-placeholder asset-cover-placeholder">{{item.coverLabel}}</view>
+        <text class="asset-badge {{item.lowStock ? 'status-warning' : ''}}">{{item.lowStock ? '低库存' : '库存正常'}}</text>
+      </view>
+      <view class="record-main asset-main">
+        <text class="record-title asset-title">{{item.name}}</text>
+        <text class="record-meta asset-meta">剩余 <text class="{{item.lowStock ? 'warning-text' : ''}}">{{item.remainText}}</text> / 总 {{item.totalText}}</text>
+        <text class="record-meta asset-meta">{{item.material || '未设材质'}} ｜ {{item.color || '未设颜色'}}</text>
+        <text class="record-meta asset-meta">{{item.shop || '未填写店铺'}} ｜ {{item.planCount}} 个计划</text>
+        <view class="record-actions asset-actions">
+          <text class="tiny-btn asset-action-btn" data-id="{{item._id}}" catchtap="editFabric">编辑</text>
+          <text class="tiny-btn asset-action-btn" data-id="{{item._id}}" catchtap="deleteFabric">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view wx:else class="empty-card">还没有布料，先新增一条库存记录。</view>
+</view>

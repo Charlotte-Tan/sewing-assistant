@@ -1,0 +1,46 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="eyebrow">SEWING CONTROL</text>
+    <text class="hero-title">把尺寸、项目和材料管理放到一个入口里</text>
+    <text class="hero-copy">先把常用数据沉淀下来，后续每次开工都少一次重复确认。</text>
+  </view>
+
+  <view class="stats-grid">
+    <view class="stat-card">
+      <text class="stat-value">{{overview.completedMeasurements}} / {{overview.measurementTarget}}</text>
+      <text class="stat-label">已填写尺寸项</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{overview.activeProjects}}</text>
+      <text class="stat-label">进行中项目</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{overview.doneProjects}}</text>
+      <text class="stat-label">已完成项目</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{lastUpdatedAt || "未保存"}}</text>
+      <text class="stat-label">最近更新</text>
+    </view>
+  </view>
+
+  <view class="panel">
+    <text class="section-title">快速入口</text>
+    <text class="section-subtitle">按常用操作组织，不走复杂层级。</text>
+    <view class="actions-row">
+      <button class="action-button" bindtap="goMeasurements">填写尺寸</button>
+      <button class="outline-button" bindtap="goProjects">管理项目</button>
+      <button class="outline-button" bindtap="goTools">打开工具</button>
+    </view>
+  </view>
+
+  <view class="panel">
+    <text class="section-title">下一步建议</text>
+    <view class="hint-list">
+      <view class="hint-item" wx:for="{{suggestions}}" wx:key="index">
+        {{item}}
+      </view>
+    </view>
+  </view>
+</view>
+

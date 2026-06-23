@@ -1,0 +1,57 @@
+<view class="page-shell">
+  <view class="hero-card">
+    <text class="eyebrow">SEWING TOOLKIT</text>
+    <text class="hero-title">常用估算和参考工具不必散落在聊天记录里</text>
+    <text class="hero-copy">当前先放高频、低学习成本的基础工具，确保实用性优先。</text>
+  </view>
+
+  <view class="panel">
+    <text class="section-title">布料长度估算</text>
+    <view class="field">
+      <text class="field-label">衣物类型</text>
+      <picker range="{{presets}}" range-key="name" value="{{selectedIndex}}" bindchange="onPresetChange">
+        <view class="picker-field">{{presets[selectedIndex].name}}</view>
+      </picker>
+      <text class="field-hint">{{presets[selectedIndex].note}}</text>
+    </view>
+    <view class="field">
+      <text class="field-label">成衣长度（cm）</text>
+      <input class="field-input" type="digit" placeholder="70" data-key="garmentLength" value="{{form.garmentLength}}" bindinput="onInput" />
+    </view>
+    <view class="field">
+      <text class="field-label">面料门幅（cm）</text>
+      <input class="field-input" type="digit" placeholder="140" data-key="fabricWidth" value="{{form.fabricWidth}}" bindinput="onInput" />
+    </view>
+    <view class="calculator-result" wx:if="{{result}}">
+      <text class="calculator-value">{{result.recommendedLength}} cm</text>
+      <text class="project-meta">约合 {{result.yardage}} 码，按 {{result.panelCount}} 片排料估算。</text>
+      <text class="project-meta">{{result.note}}</text>
+    </view>
+  </view>
+
+  <view class="panel">
+    <text class="section-title">常用缝份</text>
+    <view class="hint-list">
+      <view class="reference-item" wx:for="{{seamAllowances}}" wx:key="name">
+        <view class="reference-header">
+          <text class="project-name">{{item.name}}</text>
+          <text class="badge badge-cut">{{item.value}}</text>
+        </view>
+        <text class="reference-copy">{{item.tip}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel">
+    <text class="section-title">针线建议</text>
+    <view class="hint-list">
+      <view class="reference-item" wx:for="{{needleGuide}}" wx:key="fabric">
+        <text class="project-name">{{item.fabric}}</text>
+        <text class="project-meta">机针：{{item.needle}}</text>
+        <text class="project-meta">线材：{{item.thread}}</text>
+        <text class="reference-copy">{{item.tip}}</text>
+      </view>
+    </view>
+  </view>
+</view>
+

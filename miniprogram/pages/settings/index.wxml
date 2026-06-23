@@ -1,0 +1,133 @@
+<view class="page-shell">
+  <view class="topbar">
+    <view>
+      <text class="topbar-title">设置</text>
+      <text class="topbar-subtitle">管理分类与常用选项。</text>
+    </view>
+  </view>
+
+  <view wx:if="{{false}}" class="section-card">
+    <view class="section-header">
+      <text class="section-title">云同步诊断</text>
+      <text class="text-link" bindtap="refreshPage">刷新</text>
+    </view>
+    <text class="section-note">先看这里再判断是登录、云函数、数据库还是同步队列出了问题。</text>
+    <view style="margin-top: 16rpx;">
+      <view class="settings-row" wx:for="{{diagnostics}}" wx:key="label">
+        <view style="padding-right: 24rpx; flex: 1; min-width: 0;">
+          <text class="record-title">{{item.label}}</text>
+        </view>
+        <view style="flex: 1.4; min-width: 0; text-align: right;">
+          <text class="record-meta" selectable="{{true}}">{{item.value}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-card">
+    <text class="section-title">分类管理</text>
+    <text class="section-note">材质、颜色、纸样类型会同步影响筛选、表单下拉和首页统计。</text>
+    <view class="chip-row" style="margin-top: 16rpx;">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="type"
+        class="chip {{activeType === item.type ? 'chip-active' : ''}}"
+        data-type="{{item.type}}"
+        bindtap="switchType"
+      >
+        {{item.label}}
+      </view>
+    </view>
+
+    <view class="field" style="margin-top: 18rpx;">
+      <text class="field-label">{{editingId ? '编辑分类' : '新增分类'}}</text>
+      <input class="field-input" placeholder="输入分类名称" value="{{formName}}" bindinput="onInput" />
+    </view>
+    <view class="button-row" style="margin-top: 16rpx;">
+      <button class="primary-btn" bindtap="saveCategory">{{editingId ? '保存修改' : '新增分类'}}</button>
+      <button wx:if="{{editingId}}" class="secondary-btn" bindtap="cancelEdit">取消</button>
+    </view>
+
+    <view wx:if="{{categories.length}}" style="margin-top: 18rpx;">
+      <view class="settings-row" wx:for="{{categories}}" wx:key="id">
+        <view>
+          <text class="record-title">{{item.name}}</text>
+          <text class="record-meta">{{item.isDefault ? '系统预置，可编辑' : '自定义分类'}}</text>
+        </view>
+        <view class="record-actions">
+          <text class="tiny-btn" data-id="{{item.id}}" data-direction="up" bindtap="moveCategory">上移</text>
+          <text class="tiny-btn" data-id="{{item.id}}" data-direction="down" bindtap="moveCategory">下移</text>
+          <text class="tiny-btn" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="editCategory">编辑</text>
+          <text class="tiny-btn" data-id="{{item.id}}" bindtap="removeCategory">删除</text>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-card">当前分类为空。</view>
+  </view>
+
+  <view class="section-card">
+    <text class="section-title">常用项管理</text>
+    <text class="section-note">管理布料和纸样表单里的可点选项。手工新增后也会同步进入这里。</text>
+    <view class="chip-row" style="margin-top: 16rpx;">
+      <view
+        wx:for="{{quickTabs}}"
+        wx:key="key"
+        class="chip {{activeQuickKey === item.key ? 'chip-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchQuickKey"
+      >
+        {{item.label}}
+      </view>
+    </view>
+
+    <view class="field" style="margin-top: 18rpx;">
+      <text class="field-label">{{quickEditingName ? '编辑常用项' : '新增常用项'}}</text>
+      <input class="field-input" placeholder="输入常用项名称" value="{{quickFormName}}" bindinput="onQuickInput" />
+    </view>
+    <view class="button-row" style="margin-top: 16rpx;">
+      <button class="primary-btn" bindtap="saveQuickOption">{{quickEditingName ? '保存修改' : '新增常用项'}}</button>
+      <button wx:if="{{quickEditingName}}" class="secondary-btn" bindtap="cancelQuickEdit">取消</button>
+    </view>
+
+    <view wx:if="{{quickOptions.length}}" style="margin-top: 18rpx;">
+      <view class="settings-row" wx:for="{{quickOptions}}" wx:key="index">
+        <view>
+          <text class="record-title">{{item}}</text>
+          <text class="record-meta">常用录入选项</text>
+        </view>
+        <view class="record-actions">
+          <text class="tiny-btn" data-name="{{item}}" data-direction="up" bindtap="moveQuickOption">上移</text>
+          <text class="tiny-btn" data-name="{{item}}" data-direction="down" bindtap="moveQuickOption">下移</text>
+          <text class="tiny-btn" data-name="{{item}}" bindtap="editQuickOption">编辑</text>
+          <text class="tiny-btn" data-name="{{item}}" bindtap="removeQuickOption">删除</text>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-card">当前常用项为空。</view>
+  </view>
+
+  <view wx:if="{{false}}" class="section-card">
+    <text class="section-title">数据操作</text>
+    <view class="settings-row">
+      <view>
+        <text class="record-title">清空当前数据</text>
+        <text class="record-meta">清空布料、纸样、计划、辅料和工具，并同步到当前云账号。</text>
+      </view>
+      <button class="danger-btn" bindtap="clearCurrentData">清空</button>
+    </view>
+    <view class="settings-row">
+      <view>
+        <text class="record-title">导出数据</text>
+        <text class="record-meta">以 JSON 形式复制到剪贴板，便于临时备份。</text>
+      </view>
+      <button class="secondary-btn" bindtap="exportData">导出</button>
+    </view>
+    <view class="settings-row">
+      <view>
+        <text class="record-title">恢复演示数据</text>
+        <text class="record-meta">清空当前本地内容，并重新载入默认示例。</text>
+      </view>
+      <button class="danger-btn" bindtap="resetData">重置</button>
+    </view>
+  </view>
+</view>

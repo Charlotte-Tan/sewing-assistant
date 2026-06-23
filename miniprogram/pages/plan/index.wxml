@@ -1,0 +1,232 @@
+<view class="page-shell">
+  <view class="topbar">
+    <view>
+      <text class="topbar-title">计划</text>
+      <text class="topbar-subtitle">管理缝纫计划与进度流转。</text>
+    </view>
+    <text class="icon-button" bindtap="openCreateForm">+ 新增</text>
+  </view>
+
+  <view class="section-card plan-overview-card">
+    <view class="section-header">
+      <text class="section-title">计划概览</text>
+    </view>
+    <view class="stat-grid page-stat-grid plan-stat-grid">
+      <view class="stat-card page-stat-card plan-stat-card" wx:for="{{stats}}" wx:key="label">
+        <text class="stat-value plan-stat-value">{{item.value}}<text class="stat-unit">{{item.unit}}</text></text>
+        <text class="stat-label plan-stat-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-card filter-card-compact">
+    <view class="section-header section-header-tight">
+      <text class="section-title">筛选与排序</text>
+      <text class="text-link" bindtap="resetFilters">重置</text>
+    </view>
+    <view class="compact-two-up">
+      <view class="compact-picker-shell compact-picker-half">
+        <picker range="{{patternFilterOptions}}" range-key="label" value="{{filter.patternIndex}}" bindchange="onPatternFilterChange">
+          <view class="compact-picker">纸样 · {{patternFilterOptions[filter.patternIndex].label}}</view>
+        </picker>
+      </view>
+      <view class="compact-picker-shell compact-picker-half">
+        <picker range="{{progressFilterOptions}}" value="{{filter.progressIndex}}" bindchange="onProgressFilterChange">
+          <view class="compact-picker">进度 · {{progressFilterOptions[filter.progressIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="chip-row sort-chip-row">
+      <view
+        wx:for="{{sortOptions}}"
+        wx:key="value"
+        class="chip sort-chip {{filter.sort === item.value ? 'chip-active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="chooseSort"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showForm}}" id="plan-form-anchor" class="form-card">
+    <view class="section-header">
+      <text class="section-title">{{editingId ? '编辑计划' : '新增计划'}}</text>
+      <text class="text-link" bindtap="cancelForm">收起</text>
+    </view>
+    <text class="section-note">如果计划进度进入“已裁剪/缝纫中/整烫中/已完成”，对应布料会自动扣减已使用长度。</text>
+
+    <view class="field">
+      <text class="field-label"><text class="required-mark">*</text>作品名称</text>
+      <input class="field-input" placeholder="例如：春日衬衫" data-key="title" value="{{form.title}}" bindinput="onInput" />
+    </view>
+
+    <view class="field">
+      <text class="field-label"><text class="required-mark">*</text>选择布料</text>
+      <picker range="{{fabricOptions}}" range-key="label" value="{{fabricPickerIndex}}" bindchange="onFabricChange">
+        <view class="field-picker">{{fabricOptions[fabricPickerIndex].label}}</view>
+      </picker>
+      <view class="field" style="margin-top: 14rpx;">
+        <text class="field-label"><text class="required-mark">*</text>计划用料长度（m）</text>
+        <input class="field-input" type="digit" placeholder="1.80" data-key="useLength" value="{{form.useLength}}" bindinput="onInput" bindblur="onDecimalBlur" />
+      </view>
+      <view wx:if="{{fabricSummary}}" class="summary-card summary-card-auto" style="margin-top: 12rpx;">
+        <view class="summary-header">
+          <text class="summary-badge">自动带出</text>
+          <text class="summary-caption">关联布料摘要</text>
+        </view>
+        <view class="detail-entity-head">
+          <image wx:if="{{fabricSummary.image}}" class="detail-entity-thumb" src="{{fabricSummary.image}}" mode="aspectFill"></image>
+          <view wx:else class="detail-entity-thumb detail-entity-thumb-placeholder">{{fabricSummary.coverLabel}}</view>
+          <view class="detail-entity-main">
+            <text class="mini-title">{{fabricSummary.name}}</text>
+            <text class="mini-meta">{{fabricSummary.meta}}</text>
+          </view>
+        </view>
+        <text class="summary-line">
+          <text class="summary-label">当前剩余</text>
+          <text class="summary-value">{{fabricSummary.remainText}}</text>
+        </text>
+        <text class="summary-line {{fabricSummary.warning ? 'danger-text' : ''}}">
+          <text class="summary-label">按当前进度预计剩余</text>
+          <text class="summary-value">{{fabricSummary.nextRemainText}}</text>
+        </text>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">选择纸样（可选）</text>
+      <picker range="{{patternOptions}}" range-key="label" value="{{patternPickerIndex}}" bindchange="onPatternChange">
+        <view class="field-picker">{{patternOptions[patternPickerIndex].label}}</view>
+      </picker>
+      <view wx:if="{{patternSummary}}" class="summary-card summary-card-auto" style="margin-top: 12rpx;">
+        <view class="summary-header">
+          <text class="summary-badge">自动带出</text>
+          <text class="summary-caption">关联纸样摘要</text>
+        </view>
+        <view class="detail-entity-head">
+          <image wx:if="{{patternSummary.image}}" class="detail-entity-thumb" src="{{patternSummary.image}}" mode="aspectFill"></image>
+          <view wx:else class="detail-entity-thumb detail-entity-thumb-placeholder">{{patternSummary.coverLabel}}</view>
+          <view class="detail-entity-main">
+            <text class="mini-title">{{patternSummary.name}}</text>
+            <text class="mini-meta">{{patternSummary.meta}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{false}}" class="section-card" style="padding: 20rpx 20rpx 16rpx; margin-top: 18rpx;">
+      <view class="section-header">
+        <text class="section-title">辅料与工具</text>
+        <text class="text-link" bindtap="openResources">统一管理</text>
+      </view>
+      <text class="section-note">把计划要用到的辅料和工具先关联好，开工前不容易漏。</text>
+      <view class="field" style="margin-top: 14rpx;">
+        <text class="field-label">关联辅料</text>
+        <view class="chip-row">
+          <view
+            wx:for="{{accessoryOptions}}"
+            wx:key="value"
+            class="chip {{item.selected ? 'chip-active' : ''}}"
+            data-id="{{item.value}}"
+            bindtap="toggleAccessory"
+          >
+            {{item.label}}
+          </view>
+        </view>
+        <text wx:if="{{accessorySummary.length}}" class="field-hint">已选 {{accessorySummary.length}} 项：{{accessorySummary[0].name}}{{accessorySummary.length > 1 ? ' 等' : ''}}</text>
+      </view>
+      <view class="field">
+        <text class="field-label">关联工具</text>
+        <view class="chip-row">
+          <view
+            wx:for="{{toolOptions}}"
+            wx:key="value"
+            class="chip {{item.selected ? 'chip-active' : ''}}"
+            data-id="{{item.value}}"
+            bindtap="toggleTool"
+          >
+            {{item.label}}
+          </view>
+        </view>
+        <text wx:if="{{toolSummary.length}}" class="field-hint">已选 {{toolSummary.length}} 项：{{toolSummary[0].name}}{{toolSummary.length > 1 ? ' 等' : ''}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{false}}" class="field">
+      <text class="field-label"><text class="required-mark">*</text>当前进度</text>
+      <view class="field-picker">{{form.progress}}</view>
+    </view>
+
+    <view class="progress-track">
+      <view class="progress-step" wx:for="{{progressTrack}}" wx:key="name" data-value="{{item.name}}" bindtap="chooseProgress">
+        <view class="progress-dot {{item.active ? 'progress-dot-active' : ''}} {{item.current ? 'progress-dot-current' : ''}}"></view>
+        <view wx:if="{{index < progressTrack.length - 1}}" class="progress-line {{item.active ? 'progress-line-active' : ''}}"></view>
+        <text class="progress-label {{item.current ? 'progress-label-current' : ''}}">{{item.name}}</text>
+      </view>
+    </view>
+
+    <view class="field-two-up">
+      <view class="field field-half">
+        <text class="field-label"><text class="required-mark">*</text>开始日期</text>
+        <picker mode="date" value="{{form.startDate}}" data-key="startDate" bindchange="onDateChange">
+          <view class="field-date">{{form.startDate || '请选择'}}</view>
+        </picker>
+      </view>
+      <view class="field field-half">
+        <text class="field-label"><text class="required-mark">*</text>截止日期</text>
+        <picker mode="date" value="{{form.endDate}}" data-key="endDate" bindchange="onDateChange">
+          <view class="field-date">{{form.endDate || '请选择'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">工序备注</text>
+      <textarea class="field-textarea" placeholder="记录裁剪、缝纫、整烫中的工序提醒" data-key="remark" value="{{form.remark}}" bindinput="onInput" />
+    </view>
+
+    <view class="field">
+      <text class="field-label">缝纫心得</text>
+      <textarea class="field-textarea" placeholder="完成后记录版型感受、面料表现、下次优化点" data-key="insight" value="{{form.insight}}" bindinput="onInput" />
+    </view>
+
+    <view class="field">
+      <text class="field-label">成品图片</text>
+      <view wx:if="{{form.finishImage}}" class="thumb-card" bindtap="previewFinishImage">
+        <image class="thumb-image" src="{{form.finishImage}}" mode="aspectFill"></image>
+      </view>
+      <view wx:else class="thumb-add" bindtap="chooseFinishImage">+ 添加</view>
+    </view>
+
+    <view class="button-row" style="margin-top: 18rpx;">
+      <button class="primary-btn" bindtap="savePlan">{{editingId ? '保存修改' : '新增计划'}}</button>
+      <button class="secondary-btn" bindtap="cancelForm">取消</button>
+    </view>
+  </view>
+
+  <view wx:if="{{plans.length}}" class="list-stack">
+    <view class="record-card" wx:for="{{plans}}" wx:key="_id" data-id="{{item._id}}" bindtap="openPlanDetail">
+      <image wx:if="{{item.patternImage}}" class="record-side-image" src="{{item.patternImage}}" mode="aspectFill"></image>
+      <view wx:else class="record-side-placeholder">{{item.patternCoverLabel}}</view>
+      <view class="record-main">
+        <view class="section-header">
+          <text class="record-title">{{item.title}}</text>
+          <text class="status-pill {{item.overdue ? 'status-danger' : ''}}">{{item.progress}}</text>
+        </view>
+        <text class="record-meta">关联布料：{{item.fabricName}}</text>
+        <text class="record-meta">关联纸样：{{item.patternName}}</text>
+        <text class="record-meta">辅料 {{item.accessoryCount}} 项 ｜ 工具 {{item.toolCount}} 项</text>
+        <text class="record-meta">计划用料：{{item.useLengthText}}</text>
+        <text class="record-meta {{item.overdue ? 'danger-text' : ''}}">截止日期：{{item.endDate || '未设置'}}</text>
+        <view class="record-actions" style="margin-top: 12rpx;">
+          <text class="tiny-btn" data-id="{{item._id}}" catchtap="editPlan">编辑</text>
+          <text wx:if="{{item.progressIndex > 0}}" class="tiny-btn" data-id="{{item._id}}" data-direction="back" catchtap="stepPlan">回退</text>
+          <text wx:if="{{item.progressIndex < 4}}" class="tiny-btn" data-id="{{item._id}}" data-direction="next" catchtap="stepPlan">推进</text>
+          <text class="tiny-btn" data-id="{{item._id}}" catchtap="deletePlan">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view wx:else class="empty-card">还没有缝纫计划，先创建第一条作品计划。</view>
+</view>

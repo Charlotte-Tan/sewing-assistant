@@ -1,0 +1,66 @@
+<view class="page-shell">
+  <view wx:if="{{detail}}">
+    <view class="hero-card">
+      <text class="eyebrow">FABRIC DETAIL</text>
+      <text class="hero-title hero-title-detail">{{detail.name}}</text>
+      <text class="hero-copy hero-copy-tight">{{detail.material || '未设置材质'}} ｜ {{detail.color || '未设置颜色'}} ｜ 存放 {{detail.position || '未填写'}}</text>
+      <view class="stats-inline detail-meta-inline">
+        <text class="chip detail-chip">总长 {{detail.totalText}}</text>
+        <text class="chip detail-chip">剩余 {{detail.remainText}}</text>
+        <text class="chip detail-chip">总价 {{detail.costText}}</text>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">布料信息</text>
+      </view>
+      <view class="detail-entity-head">
+        <image wx:if="{{detail.image}}" class="detail-entity-thumb detail-entity-thumb-lg" src="{{detail.image}}" mode="aspectFill" data-index="0" bindtap="previewImages"></image>
+        <view wx:else class="detail-entity-thumb detail-entity-thumb-lg detail-entity-thumb-placeholder">{{detail.coverLabel}}</view>
+        <view class="detail-entity-main">
+          <text class="mini-title">{{detail.name}}</text>
+          <text class="mini-meta">购买店铺：{{detail.shop || '未填写'}}</text>
+          <text class="mini-meta">花纹：{{detail.pattern || '未设置'}} ｜ 季节：{{detail.season || '未设置'}}</text>
+          <text class="mini-meta">厚薄：{{detail.thickness || '未设置'}} ｜ 弹力：{{detail.elastic || '未设置'}}</text>
+        </view>
+      </view>
+      <view class="summary-line"><text class="summary-label">幅宽</text><text class="summary-value">{{detail.width || '--'}} m</text></view>
+      <view class="summary-line"><text class="summary-label">总长度</text><text class="summary-value">{{detail.totalText}}</text></view>
+      <view class="summary-line"><text class="summary-label">已使用</text><text class="summary-value">{{detail.usedText}}</text></view>
+      <view class="summary-line"><text class="summary-label">剩余长度</text><text class="summary-value">{{detail.remainText}}</text></view>
+      <view class="summary-line"><text class="summary-label">单价</text><text class="summary-value">{{detail.unitPriceText}}/m</text></view>
+      <view class="summary-line"><text class="summary-label">总价</text><text class="summary-value">{{detail.costText}}</text></view>
+      <view class="summary-line"><text class="summary-label">购买日期</text><text class="summary-value">{{detail.buyDate || '未填写'}}</text></view>
+      <view class="summary-line"><text class="summary-label">备注</text><text class="summary-value">{{detail.remark || '未填写'}}</text></view>
+      <view wx:if="{{detail.previewImages.length > 1}}" class="image-row" style="margin-top: 18rpx;">
+        <view class="thumb-card" wx:for="{{detail.previewImages}}" wx:key="index">
+          <image class="thumb-image" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="previewImages"></image>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">关联计划</text>
+      </view>
+      <view wx:if="{{detail.relatedPlans.length}}" class="list-stack-tight">
+        <view class="summary-card detail-resource-card" wx:for="{{detail.relatedPlans}}" wx:key="_id">
+          <text class="mini-title">{{item.title}}</text>
+          <text class="mini-meta">纸样：{{item.patternName}}</text>
+          <text class="mini-meta">进度：{{item.progress}} ｜ 用料：{{item.useLengthText}}</text>
+          <text class="mini-meta {{item.overdue ? 'danger-text' : ''}}">截止日期：{{item.endDate || '未设置'}}</text>
+        </view>
+      </view>
+      <view wx:else class="empty-card empty-card-compact">这块布料还没有关联计划。</view>
+    </view>
+  </view>
+  <view wx:else class="section-card">
+    <view class="section-header">
+      <text class="section-title">布料不存在</text>
+    </view>
+    <view class="button-row" style="margin-top: 18rpx;">
+      <button class="primary-btn" bindtap="goFabricTab">返回布料页</button>
+    </view>
+  </view>
+</view>

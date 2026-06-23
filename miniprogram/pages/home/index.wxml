@@ -1,0 +1,175 @@
+<view class="page-shell page-shell-home">
+  <view class="topbar">
+    <view>
+      <text class="topbar-title">缝纫管理</text>
+      <text class="topbar-subtitle">{{syncModeText}}</text>
+    </view>
+    <text class="icon-button" bindtap="goSettings">⚙ 设置</text>
+  </view>
+
+  <view class="section-card">
+    <view class="section-header">
+      <text class="section-title">核心数据</text>
+      <text class="text-link">自动汇总</text>
+    </view>
+    <text class="section-note">长度：米；金额：元</text>
+    <view class="stats-grid-compact">
+      <view class="stat-card stat-card-compact" wx:for="{{stats}}" wx:key="label" data-target="{{item.target}}" bindtap="openStatTarget">
+        <text class="stat-value stat-value-compact">{{item.value}}<text class="stat-unit">{{item.unit}}</text></text>
+        <text class="stat-label stat-label-compact">{{item.label}}</text>
+        <text class="stat-meta">{{item.meta}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-header section-header-tight">
+      <text class="section-title">进行中缝纫计划</text>
+      <view class="section-actions">
+        <view wx:if="{{activePlans.length > 1}}" class="inline-pager">
+          <text class="inline-pager-btn {{activePlanIndex === 0 ? 'inline-pager-btn-disabled' : ''}}" bindtap="prevActivePlan">‹</text>
+          <text class="inline-pager-text">{{activePlanIndex + 1}} / {{activePlans.length}}</text>
+          <text class="inline-pager-btn {{activePlanIndex === activePlans.length - 1 ? 'inline-pager-btn-disabled' : ''}}" bindtap="nextActivePlan">›</text>
+        </view>
+        <text class="text-link" bindtap="goPlanTab">全部</text>
+      </view>
+    </view>
+    <view wx:if="{{currentActivePlan}}">
+      <view class="record-card record-card-compact" data-id="{{currentActivePlan._id}}" bindtap="openPlanDetail">
+        <view class="record-main" style="margin-left: 0;">
+          <view class="section-header">
+            <text class="record-title">{{currentActivePlan.title}}</text>
+            <text class="status-pill {{currentActivePlan.overdue ? 'status-danger' : ''}}">{{currentActivePlan.progress}}</text>
+          </view>
+          <text class="record-meta">{{currentActivePlan.fabricName}} ｜ {{currentActivePlan.patternName}}</text>
+          <text class="record-meta">计划用料：{{currentActivePlan.useLengthText}}</text>
+          <text class="record-meta {{currentActivePlan.overdue ? 'danger-text' : ''}}">截止日期：{{currentActivePlan.endDate || '未设置'}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-card empty-card-compact">当前没有进行中的计划，可以从底部快捷按钮直接新增。</view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-header">
+      <text class="section-title">成品归档</text>
+      <view class="section-actions">
+        <view wx:if="{{finishedProducts.length > 1}}" class="inline-pager">
+          <text class="inline-pager-btn {{finishedProductIndex === 0 ? 'inline-pager-btn-disabled' : ''}}" bindtap="prevFinishedProduct">‹</text>
+          <text class="inline-pager-text">{{finishedProductIndex + 1}} / {{finishedProducts.length}}</text>
+          <text class="inline-pager-btn {{finishedProductIndex === finishedProducts.length - 1 ? 'inline-pager-btn-disabled' : ''}}" bindtap="nextFinishedProduct">›</text>
+        </view>
+        <text class="text-link" bindtap="goPlanTab">查看计划</text>
+      </view>
+    </view>
+    <view wx:if="{{currentFinishedProduct}}">
+      <view class="record-card" data-id="{{currentFinishedProduct._id}}" bindtap="openPlanDetail">
+        <image wx:if="{{currentFinishedProduct.finishImage}}" class="record-cover" src="{{currentFinishedProduct.finishImage}}" mode="aspectFill"></image>
+        <view wx:else class="record-cover-placeholder">{{currentFinishedProduct.coverLabel}}</view>
+        <view class="record-main">
+          <view class="section-header">
+            <text class="record-title">{{currentFinishedProduct.title}}</text>
+            <text class="status-pill">已完成</text>
+          </view>
+          <text class="record-meta">所用布料：{{currentFinishedProduct.fabricName}}</text>
+          <text class="record-meta">所用纸样：{{currentFinishedProduct.patternName}}</text>
+          <text class="record-meta">缝纫心得：{{currentFinishedProduct.insightText}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-card">完成作品后会在这里展示成品图、关联布料、关联纸样和缝纫心得。</view>
+  </view>
+
+  <view class="mini-grid">
+    <view class="mini-card">
+      <view class="section-header">
+        <text class="section-title">最近新增布料</text>
+      </view>
+      <view wx:if="{{recentFabrics.length}}">
+        <view class="list-stack-tight">
+          <view class="mini-row" wx:for="{{recentFabrics}}" wx:key="_id" bindtap="openRecentFabric">
+            <image wx:if="{{item.image}}" class="mini-thumb" src="{{item.image}}" mode="aspectFill"></image>
+            <view wx:else class="mini-thumb-placeholder">{{item.coverLabel}}</view>
+            <view class="mini-main">
+              <text class="mini-title">{{item.name}}</text>
+              <text class="mini-meta">剩余 {{item.remainText}}</text>
+              <text class="mini-meta">宽幅 {{item.width || '--'}} m</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-card">暂无布料</view>
+    </view>
+
+    <view class="mini-card">
+      <view class="section-header">
+        <text class="section-title">最近新增纸样</text>
+      </view>
+      <view wx:if="{{recentPatterns.length}}">
+        <view class="list-stack-tight">
+          <view class="mini-row" wx:for="{{recentPatterns}}" wx:key="_id" bindtap="openRecentPattern">
+            <image wx:if="{{item.image}}" class="mini-thumb" src="{{item.image}}" mode="aspectFill"></image>
+            <view wx:else class="mini-thumb-placeholder">{{item.coverLabel}}</view>
+            <view class="mini-main">
+              <text class="mini-title">{{item.name}}</text>
+              <text class="mini-meta">{{item.type || '未分类'}}</text>
+              <text class="mini-meta">成本 {{item.costText || '¥0.00'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="empty-card">暂无纸样</view>
+    </view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-header section-header-wrap">
+      <text class="section-title">分类分布统计</text>
+      <text class="section-tag">前 5 项</text>
+    </view>
+    <view wx:if="{{currentDistribution}}">
+      <view class="distribution-card distribution-card-full" data-target="{{currentDistribution.target}}" bindtap="openDistributionTarget">
+        <text class="section-title">{{currentDistribution.title}}</text>
+        <view wx:if="{{currentDistribution.rows.length}}">
+          <view class="distribution-item" wx:for="{{currentDistribution.rows}}" wx:key="name">
+            <view class="distribution-label">
+              <text>{{item.name}}</text>
+              <text>{{item.valueText}}</text>
+            </view>
+            <view class="distribution-track">
+              <view class="distribution-fill" style="width: {{item.width}}%;"></view>
+            </view>
+          </view>
+        </view>
+        <view wx:else class="empty-card">暂无数据</view>
+      </view>
+      <view class="chip-row" style="margin-top: 16rpx;">
+        <view
+          wx:for="{{distributionTabs}}"
+          wx:key="key"
+          class="chip {{distributionKey === item.key ? 'chip-active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="chooseDistribution"
+        >
+          {{item.label}}
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-card">暂无分类统计数据。</view>
+  </view>
+
+  <view class="section-card section-card-slim" style="height: 197rpx; display: block; box-sizing: border-box">
+    <view class="section-header">
+      <text class="section-title">更多管理</text>
+    </view>
+    <view class="button-row button-row-compact">
+      <button class="secondary-btn secondary-btn-compact" bindtap="openResources">辅料与工具</button>
+    </view>
+  </view>
+
+  <view class="sticky-actions">
+    <button class="primary-btn" bindtap="quickCreateFabric">+ 新增布料</button>
+    <button class="secondary-btn" bindtap="quickCreatePattern">+ 新增纸样</button>
+    <button class="secondary-btn" bindtap="quickCreatePlan">+ 新增计划</button>
+  </view>
+</view>

@@ -1,0 +1,179 @@
+<view class="page-shell">
+  <view wx:if="{{detail}}">
+    <view class="hero-card">
+      <text class="eyebrow">PLAN WORKBENCH</text>
+      <view class="row-between" style="margin-top: 16rpx;">
+        <view style="flex: 1; min-width: 0; padding-right: 20rpx;">
+          <text class="hero-title hero-title-detail">{{detail.title}}</text>
+          <text class="hero-copy hero-copy-tight">{{detail.fabricName}} ｜ {{detail.patternName}}</text>
+        </view>
+        <text class="status-pill {{detail.overdue ? 'status-danger' : ''}}">{{detail.progress}}</text>
+      </view>
+      <view class="stats-inline detail-meta-inline">
+        <text class="chip detail-chip">开始 {{detail.startDate}}</text>
+        <text class="chip detail-chip {{detail.overdue ? 'status-danger' : ''}}">截止 {{detail.endDate}}</text>
+        <text class="chip detail-chip">用料 {{detail.useLengthText}}</text>
+      </view>
+      <text class="section-note {{detail.overdue ? 'danger-text' : ''}}">{{detail.deadlineHint}}</text>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">当前状态</text>
+        <text class="text-link" bindtap="openPlanEditor">编辑计划</text>
+      </view>
+      <text class="section-note">{{detail.progressHint}}</text>
+      <view class="progress-track">
+        <view class="progress-step" wx:for="{{detail.progressTrack}}" wx:key="name">
+          <view class="progress-dot {{item.active ? 'progress-dot-active' : ''}} {{item.current ? 'progress-dot-current' : ''}}"></view>
+          <view wx:if="{{index < detail.progressTrack.length - 1}}" class="progress-line {{item.active ? 'progress-line-active' : ''}}"></view>
+          <text class="progress-label {{item.current ? 'progress-label-current' : ''}}">{{item.name}}</text>
+        </view>
+      </view>
+      <view class="button-row detail-button-row">
+        <button wx:if="{{detail.canStepBack}}" class="secondary-btn secondary-btn-compact" data-direction="back" bindtap="stepProgress">回退一步</button>
+        <button wx:if="{{detail.canStepNext}}" class="primary-btn secondary-btn-compact" data-direction="next" bindtap="stepProgress">推进一步</button>
+        <button class="secondary-btn secondary-btn-compact" bindtap="openResources">辅料与工具</button>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">工作台概览</text>
+      </view>
+      <view class="stat-grid page-stat-grid">
+        <view class="stat-card page-stat-card" wx:for="{{detail.quickStats}}" wx:key="label">
+          <text class="stat-value">{{item.value}}<text class="stat-unit">{{item.unit}}</text></text>
+          <text class="stat-label">{{item.label}}</text>
+          <text class="stat-meta">{{item.meta}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">关联布料与纸样</text>
+      </view>
+      <view class="detail-summary-grid">
+        <view wx:if="{{detail.fabricCard}}" class="summary-card detail-summary-card" bindtap="openFabricTab">
+          <view class="summary-header">
+            <text class="summary-badge">布料</text>
+            <text class="summary-caption">点此查看库存页</text>
+          </view>
+          <view class="detail-entity-head">
+            <image wx:if="{{detail.fabricCard.image}}" class="detail-entity-thumb" src="{{detail.fabricCard.image}}" mode="aspectFill" catchtap="previewFabricImage"></image>
+            <view wx:else class="detail-entity-thumb detail-entity-thumb-placeholder">{{detail.fabricCard.coverLabel}}</view>
+            <view class="detail-entity-main">
+              <text class="mini-title">{{detail.fabricCard.name}}</text>
+              <text class="mini-meta">{{detail.fabricCard.meta}}</text>
+            </view>
+          </view>
+          <text class="summary-line"><text class="summary-label">当前剩余</text><text class="summary-value">{{detail.fabricCard.remainText}}</text></text>
+          <text class="summary-line"><text class="summary-label">幅宽</text><text class="summary-value">{{detail.fabricCard.widthText}}</text></text>
+          <text class="summary-line"><text class="summary-label">采购店铺</text><text class="summary-value">{{detail.fabricCard.shopText}}</text></text>
+          <text class="summary-line"><text class="summary-label">存放位置</text><text class="summary-value">{{detail.fabricCard.positionText}}</text></text>
+          <text class="summary-line"><text class="summary-label">折算单价</text><text class="summary-value">{{detail.fabricCard.unitPriceText}}</text></text>
+          <text class="summary-line"><text class="summary-label">本次主布成本</text><text class="summary-value">{{detail.fabricCard.useCostText}}</text></text>
+          <text class="field-hint">{{detail.fabricCard.lockText}}</text>
+        </view>
+
+        <view wx:if="{{detail.patternCard}}" class="summary-card detail-summary-card" bindtap="openPatternTab">
+          <view class="summary-header">
+            <text class="summary-badge">纸样</text>
+            <text class="summary-caption">点此查看纸样页</text>
+          </view>
+          <view class="detail-entity-head">
+            <image wx:if="{{detail.patternCard.image}}" class="detail-entity-thumb" src="{{detail.patternCard.image}}" mode="aspectFill" catchtap="previewPatternImage"></image>
+            <view wx:else class="detail-entity-thumb detail-entity-thumb-placeholder">{{detail.patternCard.coverLabel}}</view>
+            <view class="detail-entity-main">
+              <text class="mini-title">{{detail.patternCard.name}}</text>
+              <text class="mini-meta">{{detail.patternCard.meta}}</text>
+            </view>
+          </view>
+          <text class="summary-line"><text class="summary-label">来源</text><text class="summary-value">{{detail.patternCard.sourceText}}</text></text>
+          <text class="summary-line"><text class="summary-label">难度</text><text class="summary-value">{{detail.patternCard.difficultyText}}</text></text>
+          <text class="summary-line"><text class="summary-label">适用布料</text><text class="summary-value">{{detail.patternCard.fitFabricText}}</text></text>
+          <text class="summary-line"><text class="summary-label">成本参考</text><text class="summary-value">{{detail.patternCard.costText}}</text></text>
+          <text class="summary-line"><text class="summary-label">历史使用</text><text class="summary-value">{{detail.patternCard.useCountText}}</text></text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">辅料与工具</text>
+        <text class="text-link" bindtap="openResources">统一管理</text>
+      </view>
+      <view class="detail-resource-grid">
+        <view class="detail-resource-column">
+          <text class="field-label">辅料清单</text>
+          <view wx:if="{{detail.accessoryList.length}}" class="list-stack-tight">
+            <view class="summary-card detail-resource-card" wx:for="{{detail.accessoryList}}" wx:key="_id">
+              <text class="mini-title">{{item.title}}</text>
+              <text class="mini-meta">{{item.meta}}</text>
+              <text class="mini-meta">{{item.extra}}</text>
+            </view>
+          </view>
+          <view wx:else class="empty-card empty-card-compact">还没有为这条计划关联辅料。</view>
+        </view>
+        <view class="detail-resource-column">
+          <text class="field-label">工具清单</text>
+          <view wx:if="{{detail.toolList.length}}" class="list-stack-tight">
+            <view class="summary-card detail-resource-card" wx:for="{{detail.toolList}}" wx:key="_id">
+              <text class="mini-title">{{item.title}}</text>
+              <text class="mini-meta">{{item.meta}}</text>
+              <text class="mini-meta">{{item.extra}}</text>
+            </view>
+          </view>
+          <view wx:else class="empty-card empty-card-compact">还没有为这条计划关联工具。</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">成本汇总</text>
+      </view>
+      <text class="section-note">当前按主布用量、纸样成本和已关联辅料单价做快速估算，后续可继续细化到辅料用量。</text>
+      <view class="stat-grid page-stat-grid">
+        <view class="stat-card page-stat-card" wx:for="{{detail.costCards}}" wx:key="label">
+          <text class="stat-value">{{item.value}}<text class="stat-unit">{{item.unit}}</text></text>
+          <text class="stat-label">{{item.label}}</text>
+          <text class="stat-meta">{{item.meta}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section-card">
+      <view class="section-header">
+        <text class="section-title">工序记录与归档</text>
+      </view>
+      <view class="detail-note-block">
+        <text class="field-label">工序备注</text>
+        <text class="record-meta">{{detail.remark || '还没有填写工序备注。'}}</text>
+      </view>
+      <view class="detail-note-block">
+        <text class="field-label">缝纫心得</text>
+        <text class="record-meta">{{detail.insight || '还没有填写缝纫心得。'}}</text>
+      </view>
+      <view class="detail-note-block">
+        <text class="field-label">成品图片</text>
+        <view wx:if="{{detail.finishImage}}" class="thumb-card detail-finish-thumb" bindtap="previewFinishImage">
+          <image class="thumb-image" src="{{detail.finishImage}}" mode="aspectFill"></image>
+        </view>
+        <view wx:else class="empty-card empty-card-compact">完成后上传成品图，这里会沉淀成作品归档。</view>
+      </view>
+      <text class="field-hint">最近更新：{{detail.updateTime || '未记录'}}</text>
+    </view>
+  </view>
+
+  <view wx:else class="section-card">
+    <view class="section-header">
+      <text class="section-title">计划不存在</text>
+    </view>
+    <text class="section-note">这条计划可能已被删除，或当前数据还没有同步回来。</text>
+    <view class="button-row" style="margin-top: 18rpx;">
+      <button class="primary-btn" bindtap="goPlanTab">返回计划页</button>
+    </view>
+  </view>
+</view>
